@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "json-heal"
+version = "0.1.0"
+description = "Repair malformed JSON from LLM output: trailing commas, single quotes, comments, truncation and more. Zero dependencies."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "bhccy", email = "bhccy@users.noreply.github.com" }]
+keywords = [
+    "json",
+    "json5",
+    "repair",
+    "heal",
+    "malformed",
+    "llm",
+    "parser",
+    "structured-output",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Text Processing :: Markup",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+json-heal = "json_heal.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bhccy/json-heal"
+Repository = "https://github.com/bhccy/json-heal"
+Issues = "https://github.com/bhccy/json-heal/issues"
+Changelog = "https://github.com/bhccy/json-heal/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+json_heal = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
