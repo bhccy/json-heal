@@ -84,6 +84,22 @@ def test_underscored_numbers_are_normalized():
     assert "normalized_literal" in result.repairs
 
 
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("[0x10, 0X20, -0x1a, +0xFF]", [16, 32, -26, 255]),
+        ("[0b101, 0B1110, -0b11]", [5, 14, -3]),
+        ("[0o77, 0O12, -0o7]", [63, 10, -7]),
+        ("[0xdead_beef, 0b1010_0101]", [3735928559, 165]),
+        ('{"mask": 0x0F, "flags": 0b101}', {"mask": 15, "flags": 5}),
+    ],
+)
+def test_non_decimal_integer_literals_are_normalized(text, expected):
+    result = json_heal.heal(text)
+    assert result.data == expected
+    assert "normalized_literal" in result.repairs
+
+
 def test_literal_after_unquoted_key_without_comma():
     assert json_heal.loads("{a: True b: None}") == {"a": True, "b": None}
 

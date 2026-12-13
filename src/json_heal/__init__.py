@@ -14,7 +14,7 @@ from .codes import RepairCode
 from .errors import JSONHealError
 from .parser import Parser
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "JSONHealError",
     "HealResult",

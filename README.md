@@ -75,7 +75,7 @@ pyright see the annotations.
 | 2 | `[1, 2,]` · `{"a": 1,}` | `[1, 2]` · `{"a": 1}` | `trailing_comma` |
 | 3 | `{'a': 'it\'s ok'}` | `{"a": "it's ok"}` | `single_quoted_string` |
 | 4 | `{name: "alice", age_1: 30}` | `{"name": "alice", "age_1": 30}` | `unquoted_key` |
-| 5 | `True` · `False` · `None` · `undefined` · `NaN` · `Infinity` | `true` · `false` · `null` · `null` · `NaN` · `Infinity` | `normalized_literal` |
+| 5 | `True` · `False` · `None` · `undefined` · `NaN` · `Infinity` · `0x1A` · `0b101` | `true` · `false` · `null` · `null` · `NaN` · `Infinity` · `26` · `5` | `normalized_literal` |
 | 6 | `{"a": 1, // note}` · `# note` · `/* note */` | `{"a": 1}` | `removed_comment` |
 | 7 | `{"a": [1, {"b": "trunc` | `{"a": [1, {"b": "trunc"}]}` | `unterminated_string`, `closed_truncated_json`, `dropped_incomplete_key` |
 | 8 | `{"a": "line1<newline>line2"}` | `{"a": "line1\nline2"}` | `escaped_control_character` |
@@ -83,7 +83,7 @@ pyright see the annotations.
 | 10 | `{"a": 1, "b"}` (key with no value) | `{"a": 1}` | `dropped_incomplete_key` |
 
 Also handled: a BOM, `{,}` and `[1,,2]` (`stray_comma`), a key whose value is missing
-(`inserted_null`), non-JSON numbers such as `.5` or `01` (`normalized_literal`), a
+(`inserted_null`), non-JSON numbers such as `.5`, `01`, `0x1A`, or `0b101` (`normalized_literal`), a
 bare word used as a value (`unquoted_string`), invalid escape sequences
 (`invalid_escape`), and a lone UTF-16 surrogate (`invalid_escape`).
 

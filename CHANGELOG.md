@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-13
+
+### Added
+
+- Support for hexadecimal (`0x...`), binary (`0b...`), and octal (`0o...`) integer
+  literals in JSON scalar positions, with optional sign (`+`/`-`) and digit-separating
+  underscores (e.g. `0xdead_beef`, `0b1010_0101`, `-0x1a`).
+- Repaired via `normalized_literal` repair code.
+- 5 new tests in `tests/test_literals_keys.py`.
+
 ## [0.1.0] - 2026-12-09
 
 First release.

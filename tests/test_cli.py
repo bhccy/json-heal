@@ -102,7 +102,7 @@ def test_invalid_input_exits_2(cli):
 def test_version(cli):
     proc = cli(["--version"])
     assert proc.returncode == 0
-    assert "0.1.0" in proc.stdout
+    assert "0.1.1" in proc.stdout
 
 
 def test_help_mentions_options(cli):

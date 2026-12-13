@@ -48,7 +48,7 @@ def test_fixed_json_parses_back_to_the_same_data():
 
 
 def test_version_is_exposed():
-    assert json_heal.__version__ == "0.1.0"
+    assert json_heal.__version__ == "0.1.1"
 
 
 def test_all_starts_with_the_version():

@@ -403,6 +403,18 @@ class Parser:
         if "_" in token and token.replace("_", "").lstrip("+-").isdigit():
             self._add(NORMALIZED_LITERAL)
             return int(token.replace("_", ""))
+        # Hexadecimal (0x...), binary (0b...), octal (0o...) integer literals
+        clean_int = token.replace("_", "")
+        sign = -1 if clean_int.startswith("-") else 1
+        raw_int = clean_int.lstrip("+-")
+        if len(raw_int) > 2 and raw_int[0] == "0" and raw_int[1] in "xXbBoO":
+            base = 16 if raw_int[1] in "xX" else (2 if raw_int[1] in "bB" else 8)
+            try:
+                val = int(raw_int[2:], base)
+                self._add(NORMALIZED_LITERAL)
+                return sign * val
+            except ValueError:
+                pass
         try:
             if any(ch in token for ch in ".eE"):
                 number = float(token)
