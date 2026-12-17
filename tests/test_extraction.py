@@ -120,3 +120,20 @@ def test_fence_with_trailing_prose_on_the_same_line():
 )
 def test_common_llm_wrappers(text, expected):
     assert json_heal.loads(text) == expected
+
+
+def test_tilde_code_fence():
+    text = 'Here:\n~~~json\n{"a": 1,}\n~~~\nDone [2].'
+    result = json_heal.heal(text)
+    assert result.data == {"a": 1}
+    assert "extracted_code_fence" in result.repairs
+
+
+def test_tilde_fence_closes_at_its_own_marker():
+    text = '~~~\n{"a": 1}\n~~~\nafter [2]'
+    assert json_heal.extract_all(text) == [{"a": 1}, [2]]
+
+
+def test_fence_with_braces_in_prose_before_it():
+    text = 'Use {curly} braces:\n```json\n{"a": "{x}"}\n```'
+    assert json_heal.extract_all(text) == [{"a": "{x}"}]

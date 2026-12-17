@@ -55,6 +55,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="indentation used for output (default: 2, use 0 for compact)",
     )
     parser.add_argument(
+        "-o",
+        "--output",
+        metavar="PATH",
+        help="write the result to PATH instead of standard output",
+    )
+    parser.add_argument(
         "--version", action="version", version="%(prog)s " + __version__
     )
     return parser
@@ -74,23 +80,40 @@ def _format(value, indent: int) -> str:
 
 
 def _check(text: str, args: argparse.Namespace) -> int:
-    stripped = text.strip().lstrip("\ufeff")
     try:
-        json.loads(stripped)
-    except ValueError:
+        result = heal(text)
+    except JSONHealError as exc:
+        print("json-heal: invalid JSON that could not be repaired: %s" % exc,
+              file=sys.stderr)
+        return EXIT_ERROR
+    if not result.was_repaired:
+        print("json-heal: ok", file=sys.stderr)
+        return EXIT_OK
+    if args.report:
+        print("json-heal: would repair: " + ", ".join(result.repairs),
+              file=sys.stderr)
+        if result.duplicate_keys:
+            print("json-heal: duplicate keys: " + ", ".join(result.duplicate_keys),
+                  file=sys.stderr)
+    else:
+        print("json-heal: needs repair", file=sys.stderr)
+    return EXIT_NEEDS_REPAIR
+
+
+def _emit(payload: str, args: argparse.Namespace) -> int:
+    """Print the result, or write it to ``--output`` when given."""
+    if not args.output:
         try:
-            result = heal(text)
-        except JSONHealError as exc:
-            print("json-heal: invalid JSON that could not be repaired: %s" % exc,
-                  file=sys.stderr)
-            return EXIT_ERROR
-        if args.report:
-            print("json-heal: would repair: " + ", ".join(result.repairs),
-                  file=sys.stderr)
-        else:
-            print("json-heal: needs repair", file=sys.stderr)
-        return EXIT_NEEDS_REPAIR
-    print("json-heal: ok", file=sys.stderr)
+            print(payload)
+        except BrokenPipeError:  # pragma: no cover - shell pipe closed early
+            return EXIT_OK
+        return EXIT_OK
+    try:
+        with open(args.output, "w", encoding="utf-8") as handle:
+            handle.write(payload + "\n")
+    except OSError as exc:
+        print("json-heal: cannot write %s: %s" % (args.output, exc), file=sys.stderr)
+        return EXIT_ERROR
     return EXIT_OK
 
 
@@ -109,6 +132,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return EXIT_ERROR
 
     if args.check:
+        if args.output:
+            print("json-heal: --check does not write output", file=sys.stderr)
+            return EXIT_ERROR
         return _check(text, args)
 
     if args.extract_all:
@@ -125,11 +151,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 "json-heal: extracted %d JSON value(s)" % len(values),
                 file=sys.stderr,
             )
-        try:
-            print(_format(values, args.indent))
-        except BrokenPipeError:  # pragma: no cover - shell pipe closed early
-            return EXIT_OK
-        return EXIT_OK
+        return _emit(_format(values, args.indent), args)
 
     try:
         result = heal(text)
@@ -144,14 +166,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 % (len(result.repairs), ", ".join(result.repairs)),
                 file=sys.stderr,
             )
+            if result.duplicate_keys:
+                print(
+                    "json-heal: duplicate keys (last value kept): "
+                    + ", ".join(result.duplicate_keys),
+                    file=sys.stderr,
+                )
         else:
             print("json-heal: valid JSON, no repairs needed", file=sys.stderr)
 
-    try:
-        print(_format(result.data, args.indent))
-    except BrokenPipeError:  # pragma: no cover
-        return EXIT_OK
-    return EXIT_OK
+    return _emit(_format(result.data, args.indent), args)
 
 
 def run(argv: Optional[Sequence[str]] = None) -> int:

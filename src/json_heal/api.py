@@ -23,12 +23,16 @@ class HealResult:
             (see :class:`json_heal.codes.RepairCode`).  Empty means the input
             was already valid JSON.
         original: The text that was passed to :func:`heal`.
+        duplicate_keys: Names of the object keys that occurred more than once,
+            in the order they were first repeated.  JSON keeps the last value,
+            so the earlier ones are lost; this tells you which.
     """
 
     data: Any
     fixed_json: str
     repairs: List[str] = field(default_factory=list)
     original: str = ""
+    duplicate_keys: List[str] = field(default_factory=list)
 
     @property
     def was_repaired(self) -> bool:
@@ -81,6 +85,7 @@ def heal(text: str) -> HealResult:
         fixed_json=fixed_json,
         repairs=list(located.repairs),
         original=source,
+        duplicate_keys=list(located.duplicate_keys),
     )
 
 
@@ -119,6 +124,7 @@ def heal_all(text: str) -> List[HealResult]:
             ),
             repairs=list(item.repairs),
             original=item.text,
+            duplicate_keys=list(item.duplicate_keys),
         )
         for item in extract(_require_text(text))
     ]

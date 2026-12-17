@@ -44,9 +44,12 @@ python -m build
   `src/json_heal/parser.py` (or `document.py` for extraction), and document it in the
   README table. A repair without a test will not be merged.
 - **Tests.** `tests/` is organised by concern: `test_structural.py` (commas and
-  brackets), `test_strings.py` (quotes, escapes, control characters), `test_comments.py`,
-  `test_truncation.py`, `test_extraction.py`, `test_literals_keys.py`, `test_api.py`,
-  `test_cli.py`. Put a new case where a reader would look for it.
+  brackets), `test_strings.py` (quotes, escapes, control characters),
+  `test_smart_quotes.py` (curly quotation marks), `test_bare_tokens.py` (unquoted keys
+  and values: apostrophes, URLs, times), `test_duplicates_and_closers.py`,
+  `test_comments.py`, `test_truncation.py`, `test_extraction.py`,
+  `test_literals_keys.py`, `test_api.py`, `test_cli.py`. Put a new case where a reader
+  would look for it.
 - **Docs.** README examples must actually run. If you change an API, update the README,
   the docstrings, and `__all__` together.
 
@@ -58,6 +61,8 @@ python -m build
 3. **No invented data.** Prefer dropping an incomplete key over making up a value.
    `null` is only inserted for an explicit `"key": ` with nothing after it.
 4. **Deterministic.** The same input always produces the same repairs in the same order.
+5. **A silent overwrite is a defect.** A repeated key keeps the last value (JSON's own
+   rule) but must be reported as `duplicate_key`.
 5. **Never crash.** Malformed content either heals or raises `JSONHealError`. A
    `RecursionError`, `KeyError`, or `TypeError` from an input is a bug.
 6. **Stdlib only.** No runtime dependencies; the package must import on a bare
